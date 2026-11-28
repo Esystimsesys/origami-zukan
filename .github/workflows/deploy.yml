@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # YouTube の作品データは API の規約で30日を超えて保存できないので、毎週取り直して公開し直す
+  schedule:
+    - cron: '23 18 * * 0'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # シークレット YOUTUBE_API_KEY が無ければ何もせず、YouTube の作品なしで公開する
+      - run: npm run fetch:youtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: npm run lint
+      - run: npm test
+      # Playwright の webServer が build:pages でビルドした dist をそのまま配信する
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      # リポジトリ設定で Pages の Source を GitHub Actions にしておくこと
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

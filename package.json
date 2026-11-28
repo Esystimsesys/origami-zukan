@@ -1,0 +1,41 @@
+{
+  "name": "origami-zukan",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:pages": "GITHUB_PAGES=true npm run build && cp dist/index.html dist/404.html",
+    "preview": "vite preview",
+    "preview:pages": "GITHUB_PAGES=true vite preview",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "fetch:origami-club": "node scripts/fetch-origami-club.mjs",
+    "fetch:ragnet": "node scripts/fetch-ragnet.mjs",
+    "make:icons": "node scripts/make-icons.mjs",
+    "fetch:origaminojikan": "node scripts/fetch-origaminojikan.mjs",
+    "fetch:youtube": "node scripts/fetch-youtube.mjs"
+  },
+  "dependencies": {
+    "idb": "^8.0.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router": "^8.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.1.0",
+    "cheerio": "^1.1.2",
+    "fake-indexeddb": "^6.2.5",
+    "oxlint": "^1.79.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.2",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^4.0.10"
+  }
+}
